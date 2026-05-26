@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital ID Card | Aksum University</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap');
+        
+        :root {
+            --aku-blue: #06142E;
+            --aku-gold: #BD83B8;
+            --aku-orange: #F1916D;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: 'Outfit', sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .id-card {
+            width: 400px;
+            height: 750px;
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-header {
+            background: var(--aku-blue);
+            height: 140px;
+            padding: 25px 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            font-weight: 800;
+        }
+
+        .card-header h2 span {
+            color: var(--aku-orange);
+        }
+
+        .card-header p {
+            margin: 5px 0 0;
+            font-size: 0.7rem;
+            opacity: 0.8;
+            letter-spacing: 1px;
+        }
+
+        .photo-container {
+            width: 150px;
+            height: 150px;
+            background: white;
+            border-radius: 25px;
+            margin: -75px auto 15px;
+            position: relative;
+            z-index: 2;
+            padding: 6px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        #studentPhoto {
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            text-align: center;
+            padding: 0 30px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .student-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--aku-blue);
+            margin: 0;
+        }
+
+        .student-dept {
+            color: var(--aku-gold);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 5px 0 10px;
+        }
+
+        .id-badge-container {
+            padding: 8px 15px;
+            background: rgba(189, 131, 184, 0.1);
+            border-radius: 12px;
+            display: inline-block;
+            margin: 0 auto 15px;
+        }
+
+        .id-badge-container label {
+            font-size: 0.6rem;
+            color: var(--aku-blue);
+            text-transform: uppercase;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .id-badge-container span {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--aku-blue);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-item label {
+            font-size: 0.65rem;
+            color: #888;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .info-item span {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--aku-blue);
+        }
+
+        .qr-section {
+            padding: 12px;
+            background: #ffffff;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+            border: 1px solid rgba(0,0,0,0.04);
+            margin: 0 auto;
+            width: fit-content;
+        }
+
+        .card-footer {
+            background: var(--aku-blue);
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .btn-print { background: var(--aku-blue); color: white; }
+        .btn-back { background: #e2e8f0; color: #475569; }
+
+        @media print {
+            .actions { display: none; }
+            body { background: white; padding: 0; }
+            .id-card { box-shadow: none; border: 1px solid #ccc; -webkit-print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="id-card" id="cardArea">
+        <div class="card-header">
+            <h2>AKSUM <span>UNIVERSITY</span></h2>
+            <p>OFFICIAL DIGITAL IDENTITY</p>
+        </div>
+
+        <div class="photo-container">
+            <img id="studentPhoto" src="images/default.jpg">
+        </div>
+
+        <div class="card-body">
+            <h1 class="student-name" id="nameText">Loading Student...</h1>
+            <p class="student-dept" id="deptText">Department</p>
+
+            <div class="id-badge-container">
+                <label>Official ID Number</label>
+                <span id="idText">ID-00000</span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Faculty</label>
+                    <span id="facultyText">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Academic Year</label>
+                    <span id="yearText">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Gender</label>
+                    <span id="genderText">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Status</label>
+                    <span id="statusText">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Birth Date</label>
+                    <span id="birthDateText">-</span>
+                </div>
+                <div class="info-item">
+                    <label>Admission Date</label>
+                    <span id="admissionDateText">-</span>
+                </div>
+            </div>
+
+            <div class="qr-section">
+                <div id="qrcode"></div>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            VERIFIED BY AKSUM UNIVERSITY PORTAL
+        </div>
+    </div>
+
+    <div class="actions">
+        <a href="#" onclick="window.history.back()" class="btn btn-back">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <button onclick="window.print()" class="btn btn-print">
+            <i class="fas fa-print"></i> Print ID Card
+        </button>
+    </div>
+
+    <script>
+        const studentId = new URLSearchParams(window.location.search).get('id');
+        
+        fetch('api/student-info?id=' + studentId)
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                alert("Student data not found.");
+                document.getElementById('nameText').innerText = "Not Found";
+                return;
+            }
+
+            document.getElementById('nameText').innerText = data.name;
+            document.getElementById('deptText').innerText = data.dept ? data.dept.toUpperCase() : "GENERAL SCIENCE";
+            document.getElementById('idText').innerText = data.id;
+            
+            // Populate new dynamic fields
+            document.getElementById('facultyText').innerText = data.faculty ? data.faculty : "N/A";
+            document.getElementById('yearText').innerText = "Year " + (data.year ? data.year : "1");
+            document.getElementById('genderText').innerText = data.gender ? data.gender : "N/A";
+            
+            let statusSpan = document.getElementById('statusText');
+            statusSpan.innerText = data.status ? data.status.toUpperCase() : "ACTIVE";
+            if (data.status === "Active") {
+                statusSpan.style.color = "var(--success)";
+            } else {
+                statusSpan.style.color = "var(--danger)";
+            }
+
+            document.getElementById('birthDateText').innerText = data.birthDate ? data.birthDate : "N/A";
+            document.getElementById('admissionDateText').innerText = data.admissionDate ? data.admissionDate : "N/A";
+            
+            if (data.photo) {
+                document.getElementById('studentPhoto').src = data.photo;
+            }
+            
+            // Construct the comprehensive JSON text payload for the QR code
+            const qrPayload = JSON.stringify({
+                id: data.id,
+                name: data.name,
+                gender: data.gender,
+                dept: data.dept,
+                faculty: data.faculty,
+                year: data.year,
+                status: data.status,
+                photo: data.photo,
+                birthDate: data.birthDate,
+                admissionDate: data.admissionDate
+            });
+
+            // Clean previous QR DOM contents
+            document.getElementById("qrcode").innerHTML = "";
+
+            // Render highly legible, large QR Code
+            new QRCode(document.getElementById("qrcode"), {
+                text: qrPayload,
+                width: 150,
+                height: 150,
+                colorDark : "#06142E",
+                colorLight : "#ffffff", // Pure white light background for maximum scan contrast
+                correctLevel : QRCode.CorrectLevel.M // Medium level provides quick scans for dense data
+            });
+        })
+        .catch(err => {
+            console.error("Error fetching student profile:", err);
+            document.getElementById('nameText').innerText = "Error Loading Card";
+        });
+    </script>
+</body>
+</html>

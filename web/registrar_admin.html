@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/@zxing/library@0.19.1"></script>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <div style="text-align:center; margin: 30px 0;">
+        <nav class="navbar-pill">
+            <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="registrar_admin.html" class="nav-link active"><i class="fas fa-user-plus"></i> Registration</a>
+            <a href="RegistrarDashboard" class="nav-link"><i class="fas fa-users"></i> View Students</a>
+            <a href="index.html" class="nav-link" style="background: rgba(255,0,0,0.15); border-radius: 40px; margin-left: 10px;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+    </div>
+
+    <!-- Registration Panel -->
+    <div class="glass-panel" style="width: 500px; margin: 20px auto;">
+        <h1 style="text-align:center; color:#48cae4;">Register Student</h1>
+        
+        <!-- Scanner Area -->
+        <div style="text-align:center;">
+            <video id="video" style="width:300px; border-radius:10px; background:black; margin-bottom:10px;"></video>
+            <p id="status" style="color: #8892b0;">Scan QR Code to Auto-Fill...</p>
+        </div>
+
+        <form id="regForm" enctype="multipart/form-data">
+            <label>ID Card:</label> <input type="text" name="id" id="id" placeholder="e.g. AKU/CMS/023/16" required>
+            <label>First Name:</label> <input type="text" name="firstName" id="firstName" placeholder="e.g. Elias" required>
+            <label>Last Name:</label> <input type="text" name="lastName" id="lastName" placeholder="e.g. Shumuye" required>
+            <label>Age:</label> <input type="number" name="age" id="age" min="16" max="60" placeholder="e.g. 21" required>
+            <label>Gender:</label> 
+            <select name="gender" id="gender" required>
+                <option value="">-- Select Gender --</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+            <label>Department:</label> <input type="text" name="department" id="department" placeholder="e.g. Computer Science" required>
+            <label>Faculty:</label> <input type="text" name="faculty" id="faculty" placeholder="e.g. Engineering & Technology" required>
+            <label>Year:</label> <input type="number" name="year" id="year" min="1" max="7" placeholder="e.g. 3" required>
+            <label>Admission Date:</label> <input type="date" name="admissionDate" id="admissionDate" required>
+            <label>Birth Date:</label> <input type="date" name="birthDate" id="birthDate" required>
+            <label>Upload Photo:</label> 
+            <input type="file" name="photo" id="photo" accept="image/*" onchange="previewFile(event)" required>
+            <img id="photoPreview" style="width:100px; border-radius:10px; display:none; margin:10px 0;">
+            
+            <button type="button" class="btn" onclick="submitFullRegistration()">Register Student</button>
+        </form>
+    </div>
+
+    <script>
+        const codeReader = new ZXing.BrowserMultiFormatReader();
+        let isScanning = true;
+
+        // Start Camera
+        codeReader.decodeFromVideoDevice(undefined, 'video', (result) => {
+            if (result && isScanning) {
+                isScanning = false; // Lock to prevent rapid fire
+                parseAndFill(result.getText());
+                document.getElementById('status').innerText = "Data Extracted! Verify details.";
+                new Audio('success.mp3').play().catch(()=>{});
+            }
+        }).catch(err => console.log(err));
+
+        // Preview Image
+        function previewFile(event) {
+            let reader = new FileReader();
+            reader.onload = function() {
+                let output = document.getElementById('photoPreview');
+                output.src = reader.result;
+                output.style.display = 'block';
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        // Auto-Fill Form
+        function parseAndFill(raw) {
+    try {
+        // 1. Extract ID
+        let id = raw.split("UniqueCode")[1].split(",")[0].trim();
+        document.getElementById('id').value = id;
+
+        // 2. Extract Name (Elias Shumuye Tewele)
+        let nameRaw = raw.split("Name:")[1].split(",")[0].trim();
+        let nameParts = nameRaw.split(" ");
+        document.getElementById('firstName').value = nameParts[0]; // Elias
+        document.getElementById('lastName').value = nameParts.slice(1).join(" "); // Shumuye Tewele
+
+        // 3. Extract Department
+        // The structure has Name, then Program, then Department
+        let dept = raw.split(",")[3].trim(); 
+        document.getElementById('department').value = dept;
+
+        // 4. Helper to format DD-M-YYYY to YYYY-MM-DD
+        const formatDate = (dateStr) => {
+            let parts = dateStr.trim().split('-'); // [DD, M, YYYY]
+            return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+        };
+
+        // 5. Extract Admission Date (AdmissionDate: 25-3-2016)
+        let admDateRaw = raw.split("AdmissionDate:")[1].split(" ")[1].split(",")[0].trim();
+        document.getElementById('admissionDate').value = formatDate(admDateRaw);
+
+        // 6. Extract Birth Date (BirthDate: 11-5-1994)
+        let birthDateRaw = raw.split("BirthDate:")[1].trim();
+        document.getElementById('birthDate').value = formatDate(birthDateRaw);
+
+        document.getElementById('status').innerText = "Data Extracted Successfully!";
+    } catch (e) {
+        console.error("Parsing error:", e);
+        document.getElementById('status').innerText = "Error: QR Format not recognized.";
+    }
+}
+
+        // Submit form via Ajax/Fetch with robust client-side validation
+        function submitFullRegistration() {
+            let id = document.getElementById('id').value.trim();
+            let firstName = document.getElementById('firstName').value.trim();
+            let lastName = document.getElementById('lastName').value.trim();
+            let age = document.getElementById('age').value.trim();
+            let gender = document.getElementById('gender').value.trim();
+            let department = document.getElementById('department').value.trim();
+            let faculty = document.getElementById('faculty').value.trim();
+            let year = document.getElementById('year').value.trim();
+            let admissionDate = document.getElementById('admissionDate').value.trim();
+            let birthDate = document.getElementById('birthDate').value.trim();
+            let photoInput = document.getElementById('photo');
+
+            // 1. Basic empty checks
+            if (!id || !firstName || !lastName || !age || !gender || !department || !faculty || !year || !admissionDate || !birthDate) {
+                alert("Validation Error: All fields are required.");
+                return;
+            }
+
+            // 2. Validate Student ID format (letters, numbers, hyphens, slashes allowed)
+            if (!/^[a-zA-Z0-9\/-]+$/.test(id)) {
+                alert("Validation Error: ID Card should contain only letters, numbers, hyphens, and slashes.");
+                return;
+            }
+
+            // 3. Name validation (should be alphabet-based)
+            if (!/^[a-zA-Z\s]+$/.test(firstName)) {
+                alert("Validation Error: First Name should contain only letters.");
+                return;
+            }
+            if (!/^[a-zA-Z\s]+$/.test(lastName)) {
+                alert("Validation Error: Last Name should contain only letters.");
+                return;
+            }
+
+            // 4. Age range validation (16 to 60)
+            let ageNum = parseInt(age, 10);
+            if (isNaN(ageNum) || ageNum < 16 || ageNum > 60) {
+                alert("Validation Error: Student age must be between 16 and 60.");
+                return;
+            }
+
+            // 5. Academic Year range (1 to 7)
+            let yearNum = parseInt(year, 10);
+            if (isNaN(yearNum) || yearNum < 1 || yearNum > 7) {
+                alert("Validation Error: Academic Year must be between 1 and 7.");
+                return;
+            }
+
+            // 6. Date validation: birthDate must be in the past
+            let birth = new Date(birthDate);
+            let today = new Date();
+            if (birth >= today) {
+                alert("Validation Error: Birth Date must be in the past.");
+                return;
+            }
+
+            // 7. Date validation: admissionDate must be logical
+            let admission = new Date(admissionDate);
+            if (admission > new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000)) { // allow up to 30 days in future
+                alert("Validation Error: Admission Date cannot be in the far future.");
+                return;
+            }
+
+            // 8. Logical check: age should match birthdate
+            let ageDiffMs = admission.getTime() - birth.getTime();
+            let ageDiffYears = ageDiffMs / (365.25 * 24 * 60 * 60 * 1000);
+            if (ageDiffYears < 15) {
+                alert("Validation Error: The birth date and admission date are inconsistent for a college student (must be at least 15 years old at admission).");
+                return;
+            }
+
+            // 9. Photo check
+            if (photoInput.files.length === 0) {
+                alert("Validation Error: Please upload a student photo.");
+                return;
+            }
+
+            // Proceed with Fetch submission if all validations pass
+            let form = document.getElementById('regForm');
+            let formData = new FormData(form);
+
+            fetch('RegistrarServlet', {
+                method: 'POST',
+                body: formData 
+            })
+            .then(res => res.text())
+            .then(data => {
+                if(data === "SUCCESS") {
+                    alert("Student Registration Complete!");
+                    location.reload(); // Refresh the page to clear forms and sync
+                } else {
+                    alert("Registration Failed: " + data); // Shows errors from the server
+                }
+            })
+            .catch(err => alert("Error connecting to server: " + err));
+        }
+    </script>
+</body>
+</html>
